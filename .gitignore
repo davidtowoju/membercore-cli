@@ -1,2 +1,6 @@
 vendor/
 .vscode/
+assets/cspf/backup-coachkit-20260206.sql
+assets/cspf/uploads-backup-20260206.tar
+assets/.DS_Store
+assets/cspf/.DS_Store

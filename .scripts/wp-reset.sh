@@ -156,9 +156,9 @@ fi
 # Connect/CoachKit setup (optional)
 if [ "$SKIP_CONNECT_COACHKIT" -eq 0 ]; then
   log "Setting up Connect/CoachKit"
-  wp plugin activate membercore-connect
   # wp mcch seed --programs=3 --assign-memberships --memberships-per-program=2
   # wp mcch sync-enrollments
+    # wp plugin activate membercore-connect
 else
   log "Connect/CoachKit setup skipped"
 fi
