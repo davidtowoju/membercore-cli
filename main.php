@@ -41,6 +41,8 @@ if (file_exists(MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php')) {
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/StripeSetup.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Connect.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Circles.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/CoreLaunch.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Ui.php';
 }
 
 // Only run if WP-CLI is available
@@ -153,7 +155,17 @@ add_action('plugins_loaded', function() {
             'dependency' => 'membercore\\circles\\models\\Circle',
             'description' => 'MemberCore Circles management commands',
         ],
+        [
+            'slug'        => 'meco corelaunch',
+            'class'       => 'CoreLaunch',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MecoCoreLaunchRollout',
+            'description' => 'Toggle the CoreLaunch unified pipeline on/off',
+        ],
     ];
+
+    // Register the interactive TUI
+    WP_CLI::add_command('meco ui', 'membercore\\cli\\commands\\Ui');
 
     // Register commands
     foreach ($commands as $command) {
