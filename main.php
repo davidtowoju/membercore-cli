@@ -17,6 +17,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// Make this file safe to load more than once. The mu-plugin loader
+// (mu-plugins/membercore-cli-ui.php) require()s this file when the plugin is
+// inactive; if WordPress later loads the active plugin too, this guard prevents
+// a fatal "constant already defined" and double command registration.
+if (defined('MEMBERCORE_CLI_VERSION')) {
+    return;
+}
+
 // Define plugin constants
 define('MEMBERCORE_CLI_VERSION', '1.0.0');
 define('MEMBERCORE_CLI_PLUGIN_FILE', __FILE__);
@@ -42,6 +50,7 @@ if (file_exists(MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php')) {
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Connect.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Circles.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/CoreLaunch.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Reset.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Ui.php';
 }
 
@@ -161,6 +170,13 @@ add_action('plugins_loaded', function() {
             'namespace'   => 'membercore\\cli\\commands',
             'dependency'  => 'MecoCoreLaunchRollout',
             'description' => 'Toggle the CoreLaunch unified pipeline on/off',
+        ],
+        [
+            'slug'        => 'meco reset',
+            'class'       => 'Reset',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => null,
+            'description' => 'Reset and re-seed the local site (db reset, reinstall, plugins, products, users)',
         ],
     ];
 
