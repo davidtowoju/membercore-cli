@@ -3,6 +3,18 @@ set -euo pipefail
 
 log() { printf "\n%s\n" "$1"; }
 
+# Silence PHP 8.4 "implicitly nullable parameter" deprecation notices emitted by
+# old vendored libs (tightenco/collect, fakerphp/faker, MecoUtils, ground-level).
+# WP_DEBUG forces error_reporting to include E_DEPRECATED at runtime, so php -d /
+# WP_CLI_PHP_ARGS can't suppress them — we filter them off wp's stderr instead.
+# Real errors and the command exit code are preserved (process substitution does
+# not alter exit status). Set KEEP_DEPRECATIONS=1 to see the raw output.
+if [ "${KEEP_DEPRECATIONS:-0}" -eq 0 ]; then
+  wp() {
+    command wp "$@" 2> >(grep -v -E 'Deprecated:|Implicitly marking parameter' >&2)
+  }
+fi
+
 # Optional runner: runs command, if it fails we continue with a message
 optional() {
   local name="$1"; shift
@@ -30,7 +42,9 @@ LAST_NAME="${LAST_NAME:-Towoju}"
 PLUGINS_DEFAULT="metabase-post-user-meta-editor spatie-ray user-switching code-snippets membercore membercore-cli membercore-directory"
 PLUGINS="${PLUGINS:-$PLUGINS_DEFAULT}"
 
-MEMBERSHIPS="${MEMBERSHIPS:-9,10,11,12}"
+# Leave empty to auto-derive from the products created below (robust against
+# WP auto-increment drift). Set explicitly to pin specific membership IDs.
+MEMBERSHIPS="${MEMBERSHIPS:-}"
 USER_COUNT="${USER_COUNT:-20}"
 MEMBERSHIP_PROBABILITY="${MEMBERSHIP_PROBABILITY:-75}"
 
@@ -43,6 +57,7 @@ SKIP_PRODUCTS="${SKIP_PRODUCTS:-0}"
 SKIP_USERS="${SKIP_USERS:-0}"
 SKIP_STRIPE="${SKIP_STRIPE:-0}"
 SKIP_CONNECT_COACHKIT="${SKIP_CONNECT_COACHKIT:-0}"
+SKIP_DEBUG_LOG_CLEAR="${SKIP_DEBUG_LOG_CLEAR:-0}"
 
 log "Using site: $SITE_TITLE ($SITE_URL)"
 
@@ -104,28 +119,37 @@ else
 fi
 
 # Products (optional)
+PRODUCT_IDS=()
+
+# Create a membercoreproduct and remember its real post ID (handles WP
+# auto-increment drift instead of assuming a fixed starting ID).
+create_product() {
+  local title="$1" meta="$2" id
+  id="$(wp post create --post_type=membercoreproduct \
+    --post_title="$title" \
+    --post_status=publish \
+    --meta_input="$meta" \
+    --porcelain)"
+  PRODUCT_IDS+=("$id")
+  log "Created product '$title' (ID $id)"
+}
+
 if [ "$SKIP_PRODUCTS" -eq 0 ]; then
   log "Creating products"
 
-  wp post create --post_type=membercoreproduct \
-    --post_title="Basic Membership" \
-    --post_status=publish \
-    --meta_input='{"_meco_product_price":"29.00","_meco_product_period_type":"lifetime","_meco_product_period":"1"}'
+  create_product "Basic Membership" \
+    '{"_meco_product_price":"29.00","_meco_product_period_type":"lifetime","_meco_product_period":"1"}'
+  create_product "Basic Membership – Monthly" \
+    '{"_meco_product_price":"9.00","_meco_product_period_type":"months","_meco_product_period":"1"}'
+  create_product "Pro Membership – Yearly" \
+    '{"_meco_product_price":"99.00","_meco_product_period_type":"years","_meco_product_period":"1"}'
+  create_product "Elite Membership – Monthly" \
+    '{"_meco_product_price":"19.00","_meco_product_period_type":"months","_meco_product_period":"1"}'
 
-  wp post create --post_type=membercoreproduct \
-    --post_title="Basic Membership – Monthly" \
-    --post_status=publish \
-    --meta_input='{"_meco_product_price":"9.00","_meco_product_period_type":"months","_meco_product_period":"1"}'
-
-  wp post create --post_type=membercoreproduct \
-    --post_title="Pro Membership – Yearly" \
-    --post_status=publish \
-    --meta_input='{"_meco_product_price":"99.00","_meco_product_period_type":"years","_meco_product_period":"1"}'
-
-  wp post create --post_type=membercoreproduct \
-    --post_title="Elite Membership – Monthly" \
-    --post_status=publish \
-    --meta_input='{"_meco_product_price":"19.00","_meco_product_period_type":"months","_meco_product_period":"1"}'
+  # Derive membership IDs from what we just created, unless the caller pinned them.
+  if [ -z "$MEMBERSHIPS" ] && [ "${#PRODUCT_IDS[@]}" -gt 0 ]; then
+    MEMBERSHIPS="$(IFS=,; echo "${PRODUCT_IDS[*]}")"
+  fi
 else
   log "Products skipped"
 fi
@@ -134,13 +158,24 @@ fi
 # Users (optional)
 if [ "$SKIP_USERS" -eq 0 ]; then
   log "Creating test users (optional)"
-  wp meco user bulk-create-from-json \
-    --count="$USER_COUNT" \
-    --upload-avatars \
-    --skip-existing \
-    --memberships="$MEMBERSHIPS" \
-    --membership-probability="$MEMBERSHIP_PROBABILITY" \
-    --confirm
+
+  # Products were skipped or none captured — fall back to existing products in the DB.
+  if [ -z "$MEMBERSHIPS" ]; then
+    MEMBERSHIPS="$(wp post list --post_type=membercoreproduct --post_status=publish --field=ID | paste -sd, -)"
+  fi
+
+  if [ -z "$MEMBERSHIPS" ]; then
+    log "No membership products found; skipping test user creation"
+  else
+    log "Enrolling test users into membership IDs: $MEMBERSHIPS"
+    wp meco user bulk-create-from-json \
+      --count="$USER_COUNT" \
+      --upload-avatars \
+      --skip-existing \
+      --memberships="$MEMBERSHIPS" \
+      --membership-probability="$MEMBERSHIP_PROBABILITY" \
+      --confirm
+  fi
 else
   log "User creation skipped"
 fi
@@ -161,6 +196,23 @@ if [ "$SKIP_CONNECT_COACHKIT" -eq 0 ]; then
     # wp plugin activate membercore-connect
 else
   log "Connect/CoachKit setup skipped"
+fi
+
+# Clear the WP debug log (optional) so the dev starts with a clean slate.
+# The reset itself logs many deprecation notices here when WP_DEBUG_LOG is on.
+if [ "$SKIP_DEBUG_LOG_CLEAR" -eq 0 ]; then
+  log "Clearing WP debug log"
+  DEBUG_LOG="$(wp eval '
+    if ( defined("WP_DEBUG_LOG") && is_string(WP_DEBUG_LOG) ) { echo WP_DEBUG_LOG; }
+    else { echo WP_CONTENT_DIR . "/debug.log"; }
+  ' 2>/dev/null)"
+  if [ -n "$DEBUG_LOG" ] && : > "$DEBUG_LOG" 2>/dev/null; then
+    log "Cleared $DEBUG_LOG"
+  else
+    log "Could not clear debug log${DEBUG_LOG:+ ($DEBUG_LOG)}; skipped"
+  fi
+else
+  log "Debug log clear skipped"
 fi
 
 log "Done"
