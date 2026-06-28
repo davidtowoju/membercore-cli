@@ -78,6 +78,45 @@ class CoreLaunch
     }
 
     /**
+     * Turn the new CoreLaunch architecture ON (alias of `unified`).
+     *
+     * Records the unified decision directly, bypassing the admin opt-in
+     * notice. Provided because the decision is sticky — once recorded,
+     * toggling the per-template settings will not re-show the opt-in notice
+     * (the notice only arms while no decision is recorded), so this is the
+     * quickest way to switch a site on.
+     *
+     * ## EXAMPLES
+     *
+     *     wp meco corelaunch on
+     *
+     * @when after_wp_load
+     */
+    public function on($args, $assoc_args)
+    {
+        $this->unified($args, $assoc_args);
+    }
+
+    /**
+     * Turn the new CoreLaunch architecture OFF (alias of `legacy`).
+     *
+     * Records the legacy decision, routing the site back through the legacy
+     * CoreLaunch chrome. To instead clear the decision entirely (and let the
+     * opt-in notice re-arm when all per-template toggles are off), use
+     * `wp meco corelaunch reset`.
+     *
+     * ## EXAMPLES
+     *
+     *     wp meco corelaunch off
+     *
+     * @when after_wp_load
+     */
+    public function off($args, $assoc_args)
+    {
+        $this->legacy($args, $assoc_args);
+    }
+
+    /**
      * Flip the CoreLaunch pipeline between unified and legacy.
      *
      * If currently `unified` → switches to `legacy`. Anything else
