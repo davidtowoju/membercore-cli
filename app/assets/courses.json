@@ -1,0 +1,292 @@
+[
+  {
+    "title": "Getting Started with WordPress",
+    "description": "A practical, beginner-friendly introduction to building and managing a WordPress website. By the end of this course you will be able to publish content, install plugins and themes, and keep your site secure and up to date.",
+    "sections": [
+      {
+        "title": "WordPress Basics",
+        "lessons": [
+          {
+            "title": "What is WordPress?",
+            "content": "WordPress is a free, open-source content management system (CMS) that powers more than 40% of all websites. It separates your content from your design, so you can write posts and pages without touching code, then change how everything looks by switching themes. In this lesson we cover the difference between WordPress.com (hosted) and WordPress.org (self-hosted), and why most businesses choose the self-hosted version for full control over their site."
+          },
+          {
+            "title": "Touring the Dashboard",
+            "content": "The dashboard is your control center. The left-hand admin menu groups everything you need: Posts and Pages for content, Media for images and files, Appearance for themes and menus, Plugins for added functionality, and Settings for site-wide configuration. This lesson walks through each menu item so you always know where to find a given feature."
+          }
+        ],
+        "quizzes": [
+          {
+            "title": "WordPress Basics Quiz",
+            "passing_score": 70,
+            "questions": [
+              {
+                "text": "Which version of WordPress do you host yourself for full control?",
+                "type": "multiple-choice",
+                "options": ["WordPress.com", "WordPress.org", "WordPress Cloud", "WordPress Lite"],
+                "answer": 1,
+                "feedback": "WordPress.org is the self-hosted version that gives you complete control over plugins, themes, and code."
+              },
+              {
+                "text": "Roughly what share of all websites are powered by WordPress?",
+                "type": "multiple-choice",
+                "options": ["About 5%", "About 20%", "About 40%", "About 75%"],
+                "answer": 2,
+                "feedback": "WordPress powers more than 40% of all websites on the internet."
+              },
+              {
+                "text": "Where in the dashboard do you manage images and uploaded files?",
+                "type": "multiple-choice",
+                "options": ["Posts", "Media", "Appearance", "Settings"],
+                "answer": 1,
+                "feedback": "The Media library stores all images, documents, and other files you upload."
+              }
+            ]
+          }
+        ],
+        "assignments": [
+          {
+            "title": "Publish Your First Post",
+            "content": "Create and publish a short introductory blog post on your WordPress site. Include a title, at least two paragraphs of text, and one image from the Media library. Submit the URL of your published post.",
+            "type": "url",
+            "points_possible": 10
+          }
+        ]
+      },
+      {
+        "title": "Themes and Plugins",
+        "lessons": [
+          {
+            "title": "Choosing and Installing a Theme",
+            "content": "A theme controls the visual design of your site, including layout, colors, and typography. From Appearance → Themes you can browse the official theme directory, preview options live, and activate one in a single click. This lesson explains how to evaluate a theme for responsiveness, performance, and active support before committing to it."
+          },
+          {
+            "title": "Extending Your Site with Plugins",
+            "content": "Plugins add features without custom code—contact forms, SEO tools, backups, e-commerce, and more. We cover how to install plugins from the official directory, the importance of keeping them updated, and why installing only well-reviewed, actively maintained plugins protects your site's security and speed."
+          }
+        ],
+        "quizzes": [
+          {
+            "title": "Themes and Plugins Quiz",
+            "passing_score": 70,
+            "questions": [
+              {
+                "text": "What does a WordPress theme primarily control?",
+                "type": "multiple-choice",
+                "options": ["Your content", "The visual design and layout", "Your hosting plan", "Your domain name"],
+                "answer": 1,
+                "feedback": "A theme controls the look and layout of your site without changing the underlying content."
+              },
+              {
+                "text": "Which is the safest practice when adding plugins?",
+                "type": "multiple-choice",
+                "options": ["Install as many as possible", "Use only well-reviewed, actively maintained plugins", "Never update plugins", "Only use paid plugins"],
+                "answer": 1,
+                "feedback": "Sticking to well-reviewed, maintained plugins keeps your site fast and secure."
+              }
+            ]
+          }
+        ],
+        "assignments": [
+          {
+            "title": "Plan Your Plugin Stack",
+            "content": "In a short essay, describe the website you want to build and list three plugins you would install to support it. For each plugin, explain what problem it solves and why you chose it over alternatives.",
+            "type": "essay",
+            "points_possible": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Personal Finance Fundamentals",
+    "description": "Take control of your money with a clear, no-jargon framework for budgeting, saving, and eliminating debt. This course gives you the core habits and mental models that underpin long-term financial health.",
+    "sections": [
+      {
+        "title": "Budgeting Basics",
+        "lessons": [
+          {
+            "title": "Building Your First Budget",
+            "content": "A budget is simply a plan for your money. We introduce the 50/30/20 framework: allocate roughly 50% of after-tax income to needs, 30% to wants, and 20% to savings and debt repayment. You'll learn how to track income and expenses for a month so your budget reflects how you actually spend, not how you wish you did."
+          },
+          {
+            "title": "Tracking Spending Without Burnout",
+            "content": "The best budget is one you'll stick to. This lesson compares approaches—spreadsheets, apps, and the envelope method—and helps you pick one that matches your personality. The goal is awareness, not perfection: catching the patterns that quietly drain your account each month."
+          }
+        ],
+        "quizzes": [
+          {
+            "title": "Budgeting Quiz",
+            "passing_score": 70,
+            "questions": [
+              {
+                "text": "In the 50/30/20 rule, what share of income goes to savings and debt repayment?",
+                "type": "multiple-choice",
+                "options": ["10%", "20%", "30%", "50%"],
+                "answer": 1,
+                "feedback": "The 50/30/20 rule sets aside 20% of after-tax income for savings and debt repayment."
+              },
+              {
+                "text": "What is the main purpose of a budget?",
+                "type": "multiple-choice",
+                "options": ["To restrict all spending", "To plan how your money is used", "To impress your bank", "To avoid paying taxes"],
+                "answer": 1,
+                "feedback": "A budget is a plan that directs your money toward what matters most to you."
+              }
+            ]
+          }
+        ],
+        "assignments": [
+          {
+            "title": "Draft a One-Month Budget",
+            "content": "Using the 50/30/20 framework, draft a budget for the coming month based on your real income and expenses. Submit it as an essay summarizing your categories and one change you plan to make.",
+            "type": "essay",
+            "points_possible": 20
+          }
+        ]
+      },
+      {
+        "title": "Saving and Debt",
+        "lessons": [
+          {
+            "title": "Your Emergency Fund",
+            "content": "An emergency fund is cash set aside for the unexpected—a car repair, a medical bill, or a gap between jobs. We recommend starting with a $1,000 starter fund, then building toward three to six months of essential expenses. This buffer keeps a bad week from becoming a financial crisis or new debt."
+          },
+          {
+            "title": "Paying Down Debt Strategically",
+            "content": "Two proven methods help you escape debt: the snowball (pay smallest balances first for quick wins) and the avalanche (pay highest interest rates first to save the most money). This lesson helps you choose the approach that keeps you motivated while minimizing what you pay over time."
+          }
+        ],
+        "quizzes": [
+          {
+            "title": "Saving and Debt Quiz",
+            "passing_score": 70,
+            "questions": [
+              {
+                "text": "The debt avalanche method prioritizes paying off which balances first?",
+                "type": "multiple-choice",
+                "options": ["Smallest balances", "Largest balances", "Highest interest rates", "Newest debts"],
+                "answer": 2,
+                "feedback": "The avalanche method targets the highest interest rates first to minimize total interest paid."
+              },
+              {
+                "text": "A common starter emergency fund goal is:",
+                "type": "multiple-choice",
+                "options": ["$100", "$1,000", "$10,000", "One year of income"],
+                "answer": 1,
+                "feedback": "A $1,000 starter fund is a common first milestone before building toward several months of expenses."
+              }
+            ]
+          }
+        ],
+        "assignments": [
+          {
+            "title": "Choose Your Debt Strategy",
+            "content": "Write a short essay explaining whether the snowball or avalanche method fits you better and why. If you have no debt, describe how you would build your emergency fund instead.",
+            "type": "essay",
+            "points_possible": 15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Introduction to Digital Photography",
+    "description": "Move beyond auto mode and start taking photographs with intention. This course covers the exposure triangle, composition, and light so you can capture images that look the way you imagined them.",
+    "sections": [
+      {
+        "title": "Understanding Exposure",
+        "lessons": [
+          {
+            "title": "The Exposure Triangle",
+            "content": "Every photograph is shaped by three settings: aperture, shutter speed, and ISO. Aperture controls depth of field, shutter speed freezes or blurs motion, and ISO sets sensitivity to light. Learning how these three work together—and how changing one affects the others—is the foundation of taking control of your camera."
+          },
+          {
+            "title": "Aperture and Depth of Field",
+            "content": "Aperture is measured in f-stops. A wide aperture (small f-number like f/1.8) lets in more light and produces a shallow depth of field, blurring the background for portraits. A narrow aperture (large f-number like f/16) keeps more of the scene in focus, which is ideal for landscapes."
+          }
+        ],
+        "quizzes": [
+          {
+            "title": "Exposure Quiz",
+            "passing_score": 70,
+            "questions": [
+              {
+                "text": "Which three settings make up the exposure triangle?",
+                "type": "multiple-choice",
+                "options": ["Aperture, shutter speed, ISO", "Zoom, focus, flash", "Brightness, contrast, saturation", "Resolution, format, lens"],
+                "answer": 0,
+                "feedback": "The exposure triangle is aperture, shutter speed, and ISO."
+              },
+              {
+                "text": "A wide aperture such as f/1.8 produces:",
+                "type": "multiple-choice",
+                "options": ["A deep depth of field", "A shallow depth of field with a blurred background", "Less light entering the lens", "A faster shutter speed automatically"],
+                "answer": 1,
+                "feedback": "A wide aperture (small f-number) creates a shallow depth of field, blurring the background."
+              },
+              {
+                "text": "Which setting is most responsible for freezing fast motion?",
+                "type": "multiple-choice",
+                "options": ["ISO", "Aperture", "Shutter speed", "White balance"],
+                "answer": 2,
+                "feedback": "A fast shutter speed freezes motion, while a slow one blurs it."
+              }
+            ]
+          }
+        ],
+        "assignments": [
+          {
+            "title": "Shoot in Manual Mode",
+            "content": "Take three photographs in manual mode: one with a shallow depth of field, one freezing motion, and one in low light. Upload your images along with the settings you used for each.",
+            "type": "upload",
+            "points_possible": 20
+          }
+        ]
+      },
+      {
+        "title": "Composition and Light",
+        "lessons": [
+          {
+            "title": "The Rule of Thirds",
+            "content": "Imagine your frame divided into a 3x3 grid. Placing your subject along these lines or at their intersections tends to create more balanced, engaging images than centering everything. This lesson shows when to follow the rule of thirds—and when deliberately breaking it produces a stronger photo."
+          },
+          {
+            "title": "Working with Natural Light",
+            "content": "Light is the raw material of photography. The soft, warm light of the 'golden hour' just after sunrise and before sunset flatters almost any subject, while harsh midday sun creates strong shadows. Learn to observe the direction, quality, and color of light and position your subject to use it well."
+          }
+        ],
+        "quizzes": [
+          {
+            "title": "Composition Quiz",
+            "passing_score": 70,
+            "questions": [
+              {
+                "text": "The rule of thirds divides the frame into how many equal parts?",
+                "type": "multiple-choice",
+                "options": ["Four", "Six", "Nine", "Twelve"],
+                "answer": 2,
+                "feedback": "The rule of thirds uses a 3x3 grid, dividing the frame into nine equal parts."
+              },
+              {
+                "text": "The 'golden hour' refers to the soft light that occurs:",
+                "type": "multiple-choice",
+                "options": ["At midday", "Just after sunrise and before sunset", "Only on cloudy days", "Under artificial studio lights"],
+                "answer": 1,
+                "feedback": "Golden hour is the warm, soft light shortly after sunrise and before sunset."
+              }
+            ]
+          }
+        ],
+        "assignments": [
+          {
+            "title": "Compose with Intention",
+            "content": "Photograph the same subject twice: once centered and once using the rule of thirds. In a short essay, explain which composition you prefer and why.",
+            "type": "essay",
+            "points_possible": 15
+          }
+        ]
+      }
+    ]
+  }
+]
