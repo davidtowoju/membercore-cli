@@ -47,6 +47,7 @@ if (file_exists(MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php')) {
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Directory.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Snippet.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/StripeSetup.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Stripe.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Connect.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Circles.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/CoreLaunch.php';
@@ -149,6 +150,13 @@ add_action('plugins_loaded', function() {
             'namespace'  => 'membercore\\cli\\commands',
             'dependency' => 'MecoTransaction',
             'description' => 'Configure Stripe settings from wp-config.php constants',
+        ],
+        [
+            'slug'        => 'meco stripe',
+            'class'       => 'Stripe',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MecoStripeGateway',
+            'description' => 'Stripe CLI helpers: forward webhooks locally, print the webhook URL, resend events',
         ],
         [
             'slug'       => 'mccon',
