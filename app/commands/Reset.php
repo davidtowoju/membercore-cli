@@ -5,7 +5,7 @@ namespace membercore\cli\commands;
 use WP_CLI;
 
 /**
- * Reset and re-seed the local site in one command.
+ * Reset the local site — bare by default, opt into seeding.
  *
  * Native port of .scripts/wp-reset-cspf.sh. Each destructive/bootstrap step
  * (db reset, core install, plugin activate) runs in its own subprocess via
@@ -19,12 +19,36 @@ use WP_CLI;
 class Reset
 {
     /**
-     * Reset the local site: drop & reinstall the DB, activate plugins, seed products and users.
+     * Reset the local site: drop & reinstall the DB. Bare by default — opt into seeding.
+     *
+     * By default this only resets the database and reinstalls WordPress (no
+     * plugins, no demo content). Add each seeding step on request, or enable them
+     * all at once with --full.
      *
      * ## OPTIONS
      *
      * [--yes]
      * : Skip the destructive-action confirmation prompt.
+     *
+     * [--full]
+     * : Run every seeding step: activate plugins, set the admin name, create demo
+     * products and test users, and run stripe-setup.
+     *
+     * [--plugins[=<list>]]
+     * : Activate plugins. Bare flag activates the standard local set; pass a
+     * space-separated list of slugs to override it.
+     *
+     * [--admin-name]
+     * : Set the admin first/last name (see --first-name / --last-name).
+     *
+     * [--products]
+     * : Create demo membership products.
+     *
+     * [--users[=<count>]]
+     * : Create test users. Bare flag creates the default count (20); --users=<n> sets it.
+     *
+     * [--stripe]
+     * : Run stripe-setup.
      *
      * [--admin-user=<user>]
      * : Admin username for the reinstall. Default: admin
@@ -33,50 +57,39 @@ class Reset
      * : Admin password for the reinstall. Default: pass
      *
      * [--admin-email=<email>]
-     * : Admin email for the reinstall. Default: admin@example.test
+     * : Admin email for the reinstall. Default: hello@example.com
      *
      * [--first-name=<name>]
-     * : Admin first name. Default: Deji
+     * : Admin first name (used with --admin-name / --full). Default: Deji
      *
      * [--last-name=<name>]
-     * : Admin last name. Default: Towoju
-     *
-     * [--plugins=<list>]
-     * : Space-separated plugin slugs to activate. Defaults to the standard local set.
-     *
-     * [--users=<count>]
-     * : Number of test users to create. Default: 20
+     * : Admin last name (used with --admin-name / --full). Default: Towoju
      *
      * [--memberships=<ids>]
-     * : Comma-separated membership IDs to assign. Defaults to the IDs of the products created in this run.
+     * : Comma-separated membership IDs to assign to test users. Defaults to the IDs of the products created in this run.
      *
      * [--membership-probability=<pct>]
-     * : Probability (0-100) each user gets a membership. Default: 75
+     * : Probability (0-100) each test user gets a membership. Default: 75
      *
      * [--skip-db-reset]
      * : Keep the existing database (skip db reset + core install).
      *
-     * [--skip-plugins]
-     * : Do not (re)activate plugins.
-     *
-     * [--skip-admin-name]
-     * : Do not set the admin first/last name.
-     *
-     * [--skip-products]
-     * : Do not create demo membership products.
-     *
-     * [--skip-users]
-     * : Do not create test users.
-     *
-     * [--skip-stripe]
-     * : Do not run stripe-setup.
-     *
      * ## EXAMPLES
      *
-     *     wp meco reset
+     *     # Bare: drop DB + reinstall WordPress only (admin / pass / hello@example.com).
      *     wp meco reset --yes
-     *     wp meco reset --yes --users=50 --skip-stripe
-     *     wp meco reset --yes --skip-db-reset --skip-plugins
+     *
+     *     # Reset and seed everything.
+     *     wp meco reset --yes --full
+     *
+     *     # Reset, then activate default plugins and create demo products.
+     *     wp meco reset --yes --plugins --products
+     *
+     *     # Reset and create 50 test users.
+     *     wp meco reset --yes --users=50
+     *
+     *     # Keep the DB, just seed everything.
+     *     wp meco reset --yes --skip-db-reset --full
      *
      * @when after_wp_load
      */
@@ -84,21 +97,31 @@ class Reset
     {
         $admin_user  = $assoc_args['admin-user'] ?? 'admin';
         $admin_pass  = $assoc_args['admin-pass'] ?? 'pass';
-        $admin_email = $assoc_args['admin-email'] ?? 'admin@example.test';
+        $admin_email = $assoc_args['admin-email'] ?? 'hello@example.com';
         $first_name  = $assoc_args['first-name'] ?? 'Deji';
         $last_name   = $assoc_args['last-name'] ?? 'Towoju';
-        $user_count  = (int) ($assoc_args['users'] ?? 20);
         $probability = (int) ($assoc_args['membership-probability'] ?? 75);
         $memberships = (string) ($assoc_args['memberships'] ?? '');
-        $plugins     = $assoc_args['plugins']
-            ?? 'metabase-post-user-meta-editor spatie-ray user-switching code-snippets membercore membercore-cli membercore-directory';
 
-        $skip_db_reset   = isset($assoc_args['skip-db-reset']);
-        $skip_plugins    = isset($assoc_args['skip-plugins']);
-        $skip_admin_name = isset($assoc_args['skip-admin-name']);
-        $skip_products   = isset($assoc_args['skip-products']);
-        $skip_users      = isset($assoc_args['skip-users']);
-        $skip_stripe     = isset($assoc_args['skip-stripe']);
+        // `--users` alone means "create the default count"; `--users=<n>` sets it.
+        $user_count = 20;
+        if (isset($assoc_args['users']) && is_numeric($assoc_args['users'])) {
+            $user_count = (int) $assoc_args['users'];
+        }
+
+        // `--plugins` alone activates the standard local set; `--plugins="a b"` overrides it.
+        $default_plugins = 'metabase-post-user-meta-editor spatie-ray user-switching code-snippets membercore membercore-cli membercore-directory';
+        $plugins         = is_string($assoc_args['plugins'] ?? null) ? $assoc_args['plugins'] : $default_plugins;
+
+        // Bare by default: only reset the DB and reinstall WordPress. Opt into each
+        // seeding step individually, or enable them all with --full.
+        $full          = isset($assoc_args['full']);
+        $skip_db_reset = isset($assoc_args['skip-db-reset']);
+        $do_plugins    = $full || isset($assoc_args['plugins']);
+        $do_admin_name = $full || isset($assoc_args['admin-name']);
+        $do_products   = $full || isset($assoc_args['products']);
+        $do_users      = $full || isset($assoc_args['users']);
+        $do_stripe     = $full || isset($assoc_args['stripe']);
 
         // Capture site identity from the current install before we tear it down.
         $site_url   = trim((string) $this->run('option get siteurl', true));
@@ -133,15 +156,13 @@ class Reset
         }
 
         // 2. Activate plugins (must happen before any `meco ...` subcommands below).
-        if (!$skip_plugins) {
+        if ($do_plugins) {
             WP_CLI::log('Activating plugins...');
             $this->run('plugin activate ' . $plugins, false, false);
-        } else {
-            WP_CLI::log('Plugin activation skipped.');
         }
 
         // 3. Admin name.
-        if (!$skip_admin_name) {
+        if ($do_admin_name) {
             $admin_ids = explode("\n", trim((string) $this->run('user list --field=ID --role=administrator', true)));
             $admin_id  = trim($admin_ids[0] ?? '');
             if ($admin_id !== '') {
@@ -153,7 +174,7 @@ class Reset
 
         // 4. Products — capture the created IDs so users get assigned real memberships
         //    (fixes the hardcoded 9,10,11,12 in the older wp-reset.sh).
-        if (!$skip_products) {
+        if ($do_products) {
             WP_CLI::log('Creating products...');
             $products = [
                 ['Basic Membership',           ['_meco_product_price' => '29.00', '_meco_product_period_type' => 'lifetime', '_meco_product_period' => '1']],
@@ -180,12 +201,10 @@ class Reset
             }
 
             WP_CLI::log('Created products with IDs: ' . ($memberships !== '' ? $memberships : '(none)'));
-        } else {
-            WP_CLI::log('Products skipped.');
         }
 
         // 5. Test users.
-        if (!$skip_users) {
+        if ($do_users) {
             WP_CLI::log('Creating test users...');
             $this->run(sprintf(
                 'meco user bulk-create-from-json --count=%d --upload-avatars --skip-existing --memberships=%s --membership-probability=%d --confirm',
@@ -193,16 +212,12 @@ class Reset
                 escapeshellarg($memberships),
                 $probability
             ), false, false);
-        } else {
-            WP_CLI::log('User creation skipped.');
         }
 
         // 6. Stripe (optional — failure is non-fatal).
-        if (!$skip_stripe) {
+        if ($do_stripe) {
             WP_CLI::log('Stripe setup (optional)...');
             $this->run('meco stripe-setup', false, false);
-        } else {
-            WP_CLI::log('Stripe setup skipped.');
         }
 
         WP_CLI::success('Reset complete.');

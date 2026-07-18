@@ -31,7 +31,12 @@ define('MEMBERCORE_CLI_PLUGIN_FILE', __FILE__);
 define('MEMBERCORE_CLI_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('MEMBERCORE_CLI_PLUGIN_URL', plugin_dir_url(__FILE__));
 
-// Autoload dependencies
+// Only run if WP-CLI is available.
+if (!defined('WP_CLI') || !WP_CLI) {
+    return;
+}
+
+// Autoload dependencies (CLI only — avoids loading tightenco/collect on web requests).
 if (file_exists(MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php')) {
     require MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php';
 } else {
@@ -47,17 +52,15 @@ if (file_exists(MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php')) {
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Directory.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Snippet.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/StripeSetup.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/MeprStripeSetup.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Group.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Stripe.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/PayPal.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Connect.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Circles.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/CoreLaunch.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Reset.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Ui.php';
-}
-
-// Only run if WP-CLI is available
-if (!defined('WP_CLI') || !WP_CLI) {
-    return;
 }
 
 /**
@@ -152,11 +155,46 @@ add_action('plugins_loaded', function() {
             'description' => 'Configure Stripe settings from wp-config.php constants',
         ],
         [
+            'slug'        => 'mepr stripe-setup',
+            'class'       => 'MeprStripeSetup',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MeprStripeGateway',
+            'description' => 'Configure MemberPress Stripe settings from wp-config.php constants',
+        ],
+        [
+            'slug'        => 'mepr group',
+            'class'       => 'Group',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MeprGroup',
+            'description' => 'Create a MemberPress group and attach memberships to it',
+        ],
+        [
             'slug'        => 'meco stripe',
             'class'       => 'Stripe',
             'namespace'   => 'membercore\\cli\\commands',
             'dependency'  => 'MecoStripeGateway',
             'description' => 'Stripe CLI helpers: forward webhooks locally, print the webhook URL, resend events',
+        ],
+        [
+            'slug'        => 'mepr stripe',
+            'class'       => 'Stripe',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MeprStripeGateway',
+            'description' => 'Stripe CLI helpers: forward webhooks locally, print the webhook URL, resend events',
+        ],
+        [
+            'slug'        => 'meco paypal',
+            'class'       => 'PayPal',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MecoPayPalStandardGateway',
+            'description' => 'PayPal IPN helpers: replay an IPN to this site\'s notify URL',
+        ],
+        [
+            'slug'        => 'mepr paypal',
+            'class'       => 'PayPal',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => 'MeprPayPalStandardGateway',
+            'description' => 'PayPal IPN helpers: replay an IPN to this site\'s notify URL',
         ],
         [
             'slug'       => 'mccon',
