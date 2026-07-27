@@ -60,6 +60,7 @@ if (file_exists(MEMBERCORE_CLI_PLUGIN_DIR . '/vendor/autoload.php')) {
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Circles.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/CoreLaunch.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Reset.php';
+    require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/License.php';
     require_once MEMBERCORE_CLI_PLUGIN_DIR . '/app/commands/Ui.php';
 }
 
@@ -223,6 +224,20 @@ add_action('plugins_loaded', function() {
             'namespace'   => 'membercore\\cli\\commands',
             'dependency'  => null,
             'description' => 'Reset and re-seed the local site (db reset, reinstall, plugins, products, users)',
+        ],
+        [
+            'slug'        => 'meco license',
+            'class'       => 'License',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => null,
+            'description' => 'Activate a MemberPress/MemberCore mothership license (--key required)',
+        ],
+        [
+            'slug'        => 'mepr license',
+            'class'       => 'License',
+            'namespace'   => 'membercore\\cli\\commands',
+            'dependency'  => null,
+            'description' => 'Activate a MemberPress/MemberCore mothership license (--key required)',
         ],
     ];
 
